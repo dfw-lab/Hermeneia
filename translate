@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SCRIPTS = ROOT / 'translation_agent' / 'scripts'
+DEFAULT_DEMO_TXT = ROOT / 'examples' / 'public_domain' / 'gutenberg_10800_anatomy_of_melancholy.txt'
+DEFAULT_STYLE = ROOT / 'translation_agent' / 'templates' / 'public_domain_literary_style_bible.md'
+
+
+def run(cmd: list[str], cwd: Path | None = None) -> int:
+    print('+', ' '.join(str(x) for x in cmd))
+    return subprocess.call([str(x) for x in cmd], cwd=str(cwd or ROOT))
+
+
+def normalize_workdir(path: str | None) -> Path:
+    if path:
+        p = Path(path).expanduser()
+        if not p.is_absolute():
+            p = (ROOT / p).resolve()
+        return p
+    default = ROOT / 'translation_work' / 'gutenberg_10800_demo'
+    return default.resolve()
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    return run(['python3', SCRIPTS / 'doctor.py', '--backend', args.backend])
+
+
+def cmd_demo_create(args: argparse.Namespace) -> int:
+    return run([
+        'python3', SCRIPTS / 'create_translation_project.py',
+        '--name', args.name,
+        '--txt', args.txt,
+        '--style', args.style,
+        '--max-chars', str(args.max_chars),
+    ])
+
+
+def cmd_create(args: argparse.Namespace) -> int:
+    return run([
+        'python3', SCRIPTS / 'create_translation_project.py',
+        '--name', args.name,
+        '--txt', args.txt,
+        '--style', args.style,
+        '--max-chars', str(args.max_chars),
+    ])
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    workdir = normalize_workdir(args.workdir)
+    cmd = [
+        'python3', SCRIPTS / 'run_translation.py',
+        '--workdir', str(workdir),
+        '--backend', args.backend,
+        '--model', args.model,
+        '--hermes-toolsets', args.hermes_toolsets,
+    ]
+    if args.only:
+        cmd.extend(['--only', *[str(x) for x in args.only]])
+    else:
+        cmd.extend(['--start', str(args.start), '--end', str(args.end)])
+    if args.skip_existing:
+        cmd.append('--skip-existing')
+    if args.yolo:
+        cmd.append('--yolo')
+    if args.dry_run:
+        cmd.append('--dry-run')
+    return run(cmd, cwd=workdir)
+
+
+def cmd_revision(args: argparse.Namespace) -> int:
+    workdir = normalize_workdir(args.workdir)
+    cmd = [
+        'python3', SCRIPTS / 'run_revision.py',
+        '--workdir', str(workdir),
+        '--backend', args.backend,
+        '--model', args.model,
+        '--hermes-toolsets', args.hermes_toolsets,
+    ]
+    if args.only:
+        cmd.extend(['--only', *[str(x) for x in args.only]])
+    else:
+        cmd.extend(['--start', str(args.start), '--end', str(args.end)])
+    if args.skip_existing:
+        cmd.append('--skip-existing')
+    if args.yolo:
+        cmd.append('--yolo')
+    if args.dry_run:
+        cmd.append('--dry-run')
+    return run(cmd, cwd=workdir)
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    workdir = normalize_workdir(args.workdir)
+    return run(['python3', SCRIPTS / 'audit_translation.py', '--workdir', str(workdir)], cwd=workdir)
+
+
+def cmd_assemble(args: argparse.Namespace) -> int:
+    workdir = normalize_workdir(args.workdir)
+    cmd = ['python3', SCRIPTS / 'assemble_translation.py', '--workdir', str(workdir), '--output', args.output]
+    if args.allow_base_fallback:
+        cmd.append('--allow-base-fallback')
+    return run(cmd, cwd=workdir)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog='./translate',
+        description='CLI wrapper for the pdftranslator Translation Agent.',
+    )
+    sub = parser.add_subparsers(dest='command', required=True)
+
+    p = sub.add_parser('doctor', help='Check Hermes/Codex backend readiness.')
+    p.add_argument('--backend', default='hermes', choices=['hermes', 'codex', 'all'])
+    p.set_defaults(func=cmd_doctor)
+
+    p = sub.add_parser('demo-create', help='Create the bundled Gutenberg 10800 demo project.')
+    p.add_argument('--name', default='gutenberg_10800_demo')
+    p.add_argument('--txt', default=str(DEFAULT_DEMO_TXT))
+    p.add_argument('--style', default=str(DEFAULT_STYLE))
+    p.add_argument('--max-chars', type=int, default=7000)
+    p.set_defaults(func=cmd_demo_create)
+
+    p = sub.add_parser('create', help='Create a translation project from a TXT file.')
+    p.add_argument('--name', required=True)
+    p.add_argument('--txt', required=True)
+    p.add_argument('--style', default=str(DEFAULT_STYLE))
+    p.add_argument('--max-chars', type=int, default=7000)
+    p.set_defaults(func=cmd_create)
+
+    def add_run_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument('--workdir', default=None, help='Default: translation_work/gutenberg_10800_demo')
+        p.add_argument('--backend', default='hermes', choices=['hermes', 'codex', 'dry-run'])
+        p.add_argument('--model', default='gpt-5.5')
+        p.add_argument('--hermes-toolsets', default='file,terminal')
+        p.add_argument('--start', type=int, default=1)
+        p.add_argument('--end', type=int, default=1)
+        p.add_argument('--only', type=int, nargs='*')
+        p.add_argument('--skip-existing', action='store_true')
+        p.add_argument('--yolo', action='store_true', help='Skip Hermes/Codex approvals for trusted local workdirs.')
+        p.add_argument('--dry-run', action='store_true')
+
+    p = sub.add_parser('run', help='Translate source chunks.')
+    add_run_args(p)
+    p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser('revision', help='Revise existing translation chunks against source.')
+    add_run_args(p)
+    p.set_defaults(func=cmd_revision)
+
+    p = sub.add_parser('audit', help='Audit translated/revised chunks.')
+    p.add_argument('--workdir', default=None)
+    p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser('assemble', help='Assemble translated/revised chunks into one TXT file.')
+    p.add_argument('--workdir', default=None)
+    p.add_argument('--output', default='translation_ko.txt')
+    p.add_argument('--allow-base-fallback', action='store_true')
+    p.set_defaults(func=cmd_assemble)
+
+    args = parser.parse_args()
+    return args.func(args)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

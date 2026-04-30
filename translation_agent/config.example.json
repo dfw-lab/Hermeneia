@@ -1,0 +1,18 @@
+{
+  "default_backend": "hermes",
+  "hermes": {
+    "model": "gpt-5.5",
+    "toolsets": "file,terminal",
+    "yolo": false,
+    "notes": "Uses the locally installed Hermes CLI. Credentials remain in ~/.hermes, not in this repo."
+  },
+  "codex": {
+    "model": "gpt-5.5",
+    "notes": "Backward-compatible backend for the older run_codex_* wrappers."
+  },
+  "workdir_policy": {
+    "root": "translation_work/",
+    "gitignored": true,
+    "copyrighted_text_policy": "Keep copyrighted source/translation workdirs local and out of git."
+  }
+}

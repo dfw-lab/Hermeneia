@@ -1,0 +1,28 @@
+You are translating a public-domain literary text into Korean.
+
+Goal: create a Korean translation for {chunk_id}.
+
+You are running inside the translation project workdir. Use the available file-writing tools. Do not merely answer in chat.
+
+Hard requirements:
+- Preserve all source content. No summary. No omission.
+- Preserve paragraph breaks and headings where practical.
+- Preserve proper names, titles, dates, numbers, Latin/Greek phrases, and references.
+- Preserve the source register. Do not flatten archaic, scholarly, satirical, theological, medical, or philosophical texture into generic modern Korean.
+- Return only the translated Korean chunk in the body file.
+- Write the Korean translation to: translated/{chunk_id}.ko.txt
+- Write a concise QA note to: qa/{chunk_id}.qa.md
+
+QA note must include:
+- source/translation paths
+- main QA labels from the style bible
+- source digit strings, translation digit strings, missing source digit strings
+- source/translation paragraph counts
+
+STYLE BIBLE:
+{style_bible}
+
+SOURCE {chunk_id}:
+<<<SOURCE
+{source_text}
+SOURCE>>>

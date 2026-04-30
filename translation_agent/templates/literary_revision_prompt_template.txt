@@ -1,0 +1,37 @@
+You are revising an existing Korean translation of a literary text against the source.
+
+Goal: create a corrected Korean revision for {chunk_id}.
+
+You are running inside the translation project workdir. Use the available file-writing tools. Do not merely answer in chat.
+
+Hard requirements:
+- Compare SOURCE and BASE TRANSLATION line by line and paragraph by paragraph.
+- Preserve all source content. No summary. No omission.
+- Correct mistranslations, omissions, invented phrasing, broken references, and flattened register.
+- Preserve paragraph breaks and headings where practical.
+- Preserve proper names, titles, dates, numbers, Latin/Greek phrases, and references.
+- Preserve the source register. Do not flatten archaic, scholarly, satirical, theological, medical, or philosophical texture into generic modern Korean.
+- Do not keep awkward literalisms that are artifacts of the previous translation rather than the source.
+- Return only the revised Korean chunk in the body file.
+- Write the revised Korean translation to: revised/{chunk_id}.ko.txt
+- Write a concise QA note to: qa/{chunk_id}.qa.md
+
+QA note must include:
+- source/base/revision paths
+- main QA labels from the style bible
+- source digit strings, revision digit strings, missing source digit strings
+- source/base/revision paragraph counts
+- brief list of major corrections made
+
+STYLE BIBLE:
+{style_bible}
+
+SOURCE {chunk_id}:
+<<<SOURCE
+{source_text}
+SOURCE>>>
+
+BASE TRANSLATION {chunk_id}:
+<<<BASE_TRANSLATION
+{base_translation}
+BASE_TRANSLATION>>>

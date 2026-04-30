@@ -5,3 +5,6 @@ __pycache__/
 generated/*
 !generated/.gitkeep
 .DS_Store
+translation_agent/**/__pycache__/
+# Translation Agent workdirs can contain copyrighted source chunks and large generated outputs
+translation_work/
