@@ -59,10 +59,10 @@ def build_command(
         return cmd
 
     if backend == 'hermes':
-        # Hermes CLI currently accepts the prompt through -q/--query.  We pass the
-        # full prompt as one argv item instead of shell interpolation so secrets and
-        # quoting are not exposed to a shell.  Chunk sizes are intentionally kept
-        # modest by this project to stay below OS argv limits.
+        # Hermes CLI currently accepts the prompt through -q/--query. We pass the
+        # full prompt as one argv item instead of shell interpolation, so quoting is
+        # not exposed to a shell. Chunk sizes are intentionally kept modest by this
+        # project to stay below OS argv limits.
         prompt = prompt_path.read_text()
         cmd = [
             'hermes', 'chat',

@@ -7,8 +7,8 @@ Hermes/Codex 같은 로컬 AI 에이전트 CLI를 이용해 PDF/TXT를 장편 �
 
 - Hermes 본체나 인증정보를 이 repo에 복사하지 않습니다.
 - 이 repo에는 Hermes를 호출하는 내장 adapter와 번역 workflow가 들어 있습니다.
-- Hermes 설정/토큰/세션은 계속 `~/.hermes/`에 남습니다.
-- repo에는 API key, OAuth token, 저작권 있는 작업 산출물을 넣지 않습니다.
+- Hermes 설정과 인증 정보는 이 저장소 밖의 로컬 환경에 유지됩니다.
+- repo에는 인증 정보, 토큰, 비밀값, 저작권 있는 작업 산출물을 넣지 않습니다.
 
 저작권이 있는 책을 repo 예시로 사용하지 않습니다. 예시는 Project Gutenberg의 퍼블릭 도메인 텍스트를 사용합니다.
 
@@ -88,7 +88,7 @@ translation_work/<project>/
 repo 루트에서 `./translate` 명령으로 번역 에이전트를 사용할 수 있습니다.
 
 ```bash
-cd ~/Desktop/pdftranslator
+cd Hermeneia
 ./translate doctor --backend hermes
 ./translate demo-create
 ./translate run --only 1 --dry-run
@@ -123,7 +123,7 @@ Hermes가 파일을 쓸 수 있도록 prompt에는 다음 파일을 생성하라
 준비 상태 확인:
 
 ```bash
-cd ~/Desktop/pdftranslator
+cd Hermeneia
 python3 translation_agent/scripts/doctor.py --backend hermes
 ```
 
@@ -138,7 +138,7 @@ hermes doctor
 ### 1. 번역 프로젝트 생성
 
 ```bash
-cd ~/Desktop/pdftranslator
+cd Hermeneia
 python3 translation_agent/scripts/create_translation_project.py \
   --name gutenberg_10800_demo \
   --txt examples/public_domain/gutenberg_10800_anatomy_of_melancholy.txt \
@@ -149,20 +149,20 @@ python3 translation_agent/scripts/create_translation_project.py \
 생성 위치:
 
 ```text
-~/Desktop/pdftranslator/translation_work/gutenberg_10800_demo/
+translation_work/gutenberg_10800_demo/
 ```
 
 ### 2. dry-run으로 prompt 생성만 확인
 
 ```bash
-cd ~/Desktop/pdftranslator/translation_work/gutenberg_10800_demo
+cd Hermeneia/translation_work/gutenberg_10800_demo
 python3 ../../translation_agent/scripts/run_translation.py --only 1 --dry-run
 ```
 
 ### 3. 샘플 chunk 번역: Hermes backend
 
 ```bash
-cd ~/Desktop/pdftranslator/translation_work/gutenberg_10800_demo
+cd Hermeneia/translation_work/gutenberg_10800_demo
 python3 ../../translation_agent/scripts/run_translation.py \
   --only 1 \
   --backend hermes \

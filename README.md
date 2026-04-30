@@ -17,10 +17,10 @@ Hermeneia는 긴 문학 텍스트와 PDF/TXT 문서를 한국어로 번역·개�
 
 - 웹 UI가 없어도 터미널에서 `./translate` 명령만으로 번역 작업을 수행할 수 있습니다.
 - Hermes 본체와 인증정보는 이 repo에 복사하지 않습니다.
-- Hermes 설정, 세션, OAuth 토큰은 로컬의 `~/.hermes/`에 유지됩니다.
+- Hermes 설정과 인증 정보는 이 저장소 밖의 로컬 환경에 유지됩니다.
 - 작업 산출물은 `translation_work/`에 생성되며 git ignore 대상입니다.
 - repo 예시는 Project Gutenberg 같은 퍼블릭 도메인 텍스트만 사용합니다.
-- 저작권 있는 원문/번역 chunk, API key, OAuth token, client secret은 커밋하지 않습니다.
+- 저작권 있는 원문/번역 chunk와 인증 정보, 토큰, 비밀값은 커밋하지 않습니다.
 
 ## 프로젝트 구조
 
@@ -58,7 +58,7 @@ Hermeneia/
 ## 설치
 
 ```bash
-cd ~/Desktop/pdftranslator
+cd Hermeneia
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -81,7 +81,7 @@ codex --version
 ### 1. backend 준비 상태 확인
 
 ```bash
-cd ~/Desktop/pdftranslator
+cd Hermeneia
 ./translate doctor --backend hermes
 ```
 
@@ -300,30 +300,14 @@ http://localhost:8010
 - 영어 → 한국어 등 단순 번역
 - 번역 TXT/PDF 다운로드
 - 기본 provider: `deep-translator`의 GoogleTranslator
-- 선택 provider: OpenAI API
 
-OpenAI provider를 쓰려면 `.env` 파일에 API key를 넣습니다. `.env`는 git ignore 대상입니다.
+## 로컬 설정
 
-```bash
-cp .env.example .env
-# OPENAI_API_KEY=...
-```
-
-## 환경변수
-
-`.env.example` 참고:
-
-```text
-OPENAI_API_KEY=
-DEFAULT_PROVIDER=google
-DEFAULT_TARGET_LANG=ko
-OPENAI_MODEL=gpt-4.1-mini
-```
+`.env.example`에는 공개해도 되는 데모 설정만 둡니다. 개인 인증 정보나 서비스 로그인 정보는 이 저장소에 기록하지 않습니다.
 
 ## 보안 및 저작권 주의
 
-- `.env`, API key, OAuth token, client secret은 절대 커밋하지 않습니다.
-- Hermes 인증정보는 `~/.hermes/`에 둡니다.
+- 개인 인증 정보와 서비스 로그인 정보는 절대 커밋하지 않습니다.
 - 장편 번역 작업물은 `translation_work/`에 두고 repo에 올리지 않습니다.
 - 저작권 있는 원문/번역 chunk는 개인 로컬 작업물로만 다룹니다.
 - repo에 포함하는 예시는 퍼블릭 도메인 또는 명시적으로 허용된 텍스트만 사용합니다.

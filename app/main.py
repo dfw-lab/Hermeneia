@@ -47,7 +47,6 @@ def home() -> str:
           <select name="provider">
             <option value="{settings.default_provider}">기본값 ({settings.default_provider})</option>
             <option value="google">google</option>
-            <option value="openai">openai</option>
           </select>
 
           <label>번역 대상 언어</label>
@@ -83,8 +82,6 @@ async def translate_demo(
             text=extracted.text,
             provider=provider,
             target_lang=target_lang,
-            openai_api_key=settings.openai_api_key,
-            openai_model=settings.openai_model,
         )
 
         job_id = uuid.uuid4().hex[:12]

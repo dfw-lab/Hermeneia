@@ -49,7 +49,7 @@ def main() -> int:
         if backend == 'hermes' and exe:
             item['hint'] = 'Run `hermes doctor` for full provider/tool authentication checks.'
         if backend == 'codex' and exe:
-            item['hint'] = 'Run `codex --help` or a small `codex exec` smoke test to verify OAuth.'
+            item['hint'] = 'Run `codex --help` or a small `codex exec` smoke test to verify local CLI auth.'
         backend_checks[backend] = item
     checks['backends'] = backend_checks
 
